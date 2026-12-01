@@ -9,7 +9,9 @@ import '../../features/auth/presentation/controllers/auth_provider.dart';
 import '../../features/donation_ops/presentation/controllers/donation_ops_provider.dart';
 import '../../features/ml/domain/entities/risk_prediction.dart';
 import '../../features/ml/presentation/controllers/risk_classifier_provider.dart';
+import '../../features/stock/presentation/controllers/estoque_minimo_provider.dart';
 import '../design_system/components/adaptive_side_rail.dart';
+import '../design_system/components/casa_dialog.dart';
 import '../design_system/components/casa_tutorial.dart';
 import '../design_system/layout/breakpoints.dart';
 import '../search/command_palette.dart';
@@ -95,10 +97,29 @@ class _AppNavigationShellState extends ConsumerState<AppNavigationShell> {
     if (mounted) setState(() => _tutorialActive = tutorialActiveNotifier.value);
   }
 
+  /// Avisa quando um produto chega ao estoque mínimo. Espera um instante para a
+  /// confirmação da ação ("Saída registrada") aparecer primeiro.
+  Future<void> _avisarEstoqueMinimo(List<SaldoProduto> itens) async {
+    await Future<void>.delayed(const Duration(milliseconds: 800));
+    if (!mounted) return;
+    showCasaSnackbar(
+      context,
+      message: textoAvisoMinimo(itens),
+      duration: const Duration(seconds: 6),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Abas do perfil: Saída só para quem registra saídas; Doações só para quem opera o portal.
     final usuario = ref.watch(currentUserProvider);
+    // Só a equipe lê o estoque (o doador não tem permissão, RN-D13).
+    if (usuario?.isStaff ?? false) {
+      ref.listen<List<SaldoProduto>?>(saldosProvider, (antes, agora) {
+        final novos = novosNoMinimo(antes, agora);
+        if (novos.isNotEmpty) _avisarEstoqueMinimo(novos);
+      });
+    }
     final abas = abasDoPerfil(usuario);
     final idx = indiceDaAba(widget.location, abas);
     final showDonations = canOperateDonations(usuario);

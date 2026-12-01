@@ -664,7 +664,7 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
                                       .copyWith(color: cs.onSurface),
                                 ),
                                 Text(
-                                  'Alerta abaixo deste valor',
+                                  'Avisa ao chegar neste valor',
                                   style: AppTypography.bodySmall.copyWith(
                                       color: cs.onSurfaceVariant),
                                 ),

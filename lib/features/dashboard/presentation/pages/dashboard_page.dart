@@ -19,6 +19,7 @@ import '../../../../core/utils/friendly_error.dart';
 import '../../../../core/utils/texto_validade.dart';
 import '../../../products/presentation/controllers/products_provider.dart';
 import '../../../settings/presentation/controllers/system_settings_provider.dart';
+import '../../../stock/presentation/widgets/estoque_minimo_aviso.dart';
 import '../../../../core/theme/theme_mode_controller.dart';
 
 final _keyDashQuickActions = GlobalKey();
@@ -151,6 +152,9 @@ class DashboardPage extends ConsumerWidget {
                   onRetry: () => ref.invalidate(allAvailableBatchesProvider),
                 ),
               ),
+
+            // Produtos no estoque mínimo (some quando não há nenhum)
+            const EstoqueMinimoCard(),
 
             const SizedBox(height: AppSpacing.xl),
 
