@@ -19,11 +19,17 @@ void main() {
     }
   }
 
-  for (final (caso, unidade) in [
-    ('unidade simples', 'un'),
-    ('por quilo', 'kg'),
-    ('com tamanho em mL', '500mL'),
-    ('com tamanho em kg', '5kg'),
+  // (caso, unidade gravada, unidade mostrada, tamanho mostrado)
+  for (final (caso, unidade, mostrada, tamanho) in [
+    ('unidade simples', 'un', 'un', ''),
+    ('por quilo', 'kg', 'kg', ''),
+    ('por grama', 'g', 'g', ''),
+    ('por litro', 'L', 'L', ''),
+    ('por mL', 'mL', 'mL', ''),
+    ('com tamanho em mL', '500mL', 'mL', '500'),
+    ('com tamanho em kg', '5kg', 'kg', '5'),
+    ('com tamanho em g', '500g', 'g', '500'),
+    ('com tamanho em L', '1L', 'L', '1'),
   ]) {
     testWidgets('mudar só o estoque mínimo preserva todo o cadastro ($caso)',
         (tester) async {
@@ -72,6 +78,13 @@ void main() {
       router.push('/editar');
       await quadros(tester);
       expect(find.text('Arroz tipo 1'), findsWidgets);
+
+      // Mostra a unidade certa ("kg" aparecia como "k" + "g").
+      expect(find.text(mostrada), findsWidgets);
+      for (final errado in ['k', 'm', '500m']) {
+        expect(find.text(errado), findsNothing);
+      }
+      if (tamanho.isNotEmpty) expect(find.text(tamanho), findsOneWidget);
 
       final mais = find.byIcon(Icons.add_rounded);
       final linha = find.ancestor(

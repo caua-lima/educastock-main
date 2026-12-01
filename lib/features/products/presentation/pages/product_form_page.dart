@@ -154,8 +154,13 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
           // Decompõe unidade armazenada (ex: "500g" → size="500", unit="g")
           String storedUnit = product.unit;
           String storedSize = '';
-          for (final u in _sizedUnits) {
-            if (storedUnit.endsWith(u) && storedUnit.length > u.length) {
+          // "kg" e "mL" sozinhos já são unidades (antes "kg" virava "k" + "g"). E "mL"
+          // vem antes de "L" (antes "500mL" virava "500m" + "L").
+          final semTamanho = _units.contains(storedUnit);
+          for (final u in const ['kg', 'mL', 'g', 'L']) {
+            if (!semTamanho &&
+                storedUnit.endsWith(u) &&
+                storedUnit.length > u.length) {
               storedSize = storedUnit.substring(0, storedUnit.length - u.length);
               storedUnit = u;
               break;
