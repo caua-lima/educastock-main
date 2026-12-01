@@ -60,6 +60,9 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
   int _minimumStock = 0;
   DateTime? _originalCreatedAt;
   String? _originalCreatedBy;
+  /// Código de barras já cadastrado. A edição abre só com o id do produto, e salvar
+  /// substitui o cadastro inteiro: sem isto, editar apagava o código.
+  String? _originalBarcode;
   /// Foto escolhida (bytes): funciona igual na web, no Android e no iOS.
   Uint8List? _imageBytes;
   String? _existingImageUrl;
@@ -169,6 +172,7 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
             _minimumStock = product.minimumStock;
             _originalCreatedAt = product.createdAt;
             _originalCreatedBy = product.createdBy;
+            _originalBarcode = product.barcode;
             _existingImageUrl = product.imageUrl;
           });
           _searchImages();
@@ -211,6 +215,13 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
     if (!_formKey.currentState!.validate()) return;
     final user = ref.read(currentUserProvider);
     if (user == null) return;
+    // Edição com o cadastro ainda carregando: salvar agora trocaria os dados reais
+    // pelos valores padrão do formulário.
+    if (widget.productId != null && _originalCreatedAt == null) {
+      showCasaSnackbar(context,
+          message: 'Aguarde o produto carregar antes de salvar.', isError: true);
+      return;
+    }
 
     String? imageUrl = _existingImageUrl;
     if (_imageBytes != null) {
@@ -225,7 +236,7 @@ class _ProductFormPageState extends ConsumerState<ProductFormPage> {
           : _brandController.text.trim(),
       category: _category,
       unit: _effectiveUnit,
-      barcode: widget.barcode,
+      barcode: widget.barcode ?? _originalBarcode,
       imageUrl: imageUrl,
       description: _descController.text.trim().isEmpty
           ? null
