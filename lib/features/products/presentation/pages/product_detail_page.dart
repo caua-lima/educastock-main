@@ -13,6 +13,8 @@ import '../../../batches/presentation/controllers/batches_provider.dart';
 import '../../../ml/presentation/controllers/consumption_forecast_provider.dart';
 import '../../../ml/presentation/widgets/forecast_widgets.dart';
 import '../../../settings/presentation/controllers/system_settings_provider.dart';
+import '../../../stock/presentation/controllers/estoque_minimo_provider.dart';
+import '../../../stock/presentation/widgets/estoque_minimo_aviso.dart';
 import '../../domain/entities/product.dart';
 import '../controllers/products_provider.dart';
 
@@ -121,6 +123,18 @@ class _DetailBody extends ConsumerWidget {
                   cs: cs,
                 ),
               ),
+              // Só com os lotes carregados: sem eles o saldo apareceria como zero.
+              if (batchesAsync.hasValue &&
+                  !batchesAsync.hasError &&
+                  atingiuEstoqueMinimo(
+                      saldo: totalQty, minimo: product.minimumStock)) ...[
+                const SizedBox(height: AppSpacing.md),
+                EstoqueMinimoFaixa(
+                  titulo: 'Estoque mínimo atingido',
+                  texto: 'Saldo: $totalQty ${product.unit} · '
+                      'mínimo: ${product.minimumStock} ${product.unit}',
+                ),
+              ],
               const SizedBox(height: AppSpacing.md),
               _ForecastCard(
                   productId: productId, unidade: product.unit, isDark: isDark, cs: cs),
